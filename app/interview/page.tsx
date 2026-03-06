@@ -1,73 +1,33 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
 import { useState, useEffect } from "react";
 import VoiceInterviewer from "@/components/Agent";
+import Navbar from "@/components/Navbar";
 
 export default function InterviewPage() {
   const [isInterviewStarted, setIsInterviewStarted] = useState(false);
 
   useEffect(() => {
-    // Block vertical scrolling on body
-    document.body.style.overflowY = 'hidden';
+    document.body.style.overflowY = "hidden";
     return () => {
-      // Restore scrolling when component unmounts
-      document.body.style.overflowY = 'auto';
+      document.body.style.overflowY = "auto";
     };
   }, []);
 
   return (
-    <div 
-      className="min-h-screen relative overflow-hidden"
-      style={{
-        backgroundImage: 'url(/covers/bg.png)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        overflowY: 'hidden',
-        height: '100vh'
-      }}
-    >
-      {/* Header */}
-      <nav className="flex items-center justify-between px-16 py-6 max-w-[1400px] mx-auto relative z-10 shadow-none bg-transparent backdrop-blur-none">
-        <Link href="/" className="flex items-center gap-3">
-          <Image src="/logo.svg" alt="IRIS Logo" width={32} height={32} />
-          <span className="text-2xl font-semibold text-white">IRIS.ai</span>
-        </Link>
-        
-        <div className="flex items-center gap-8">
-          <Link href="/interview" className="text-gray-300 hover:text-white transition-colors relative group inline-block">
-            Student
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="/enterprise" className="text-gray-300 hover:text-white transition-colors relative group inline-block">
-            Enterprise
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="#features" className="text-gray-300 hover:text-white transition-colors relative group inline-block">
-            Features
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="#ide" className="text-gray-300 hover:text-white transition-colors relative group inline-block">
-            IDE Beta
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-        </div>
-      </nav>
+    <div className="min-h-screen relative bg-[#f5f0e8] noise-bg" style={{ overflowY: "hidden", height: "100vh" }}>
+      <Navbar />
 
-      {/* Hero Text Lines */}
-      <div className="text-center space-y-4 px-16 py-4 max-w-7xl mx-auto relative z-10">
-        <h1 className="text-7xl font-bold text-white tracking-tight">
-            Practice. Improve. <span className="text-blue-400">Get Hired.</span>
+      {/* Hero Text */}
+      <div className="text-center space-y-3 px-16 pt-28 pb-4 max-w-7xl mx-auto relative z-10">
+        <h1 className="text-6xl font-bold text-[#1a1a1a] tracking-tight">
+          Practice. <span className="text-[#16a34a]">Improve.</span> Get Hired.
         </h1>
+        <p className="text-[#6b6b6b] text-sm font-mono-accent">Voice-powered AI mock interview • Real-time feedback</p>
       </div>
-      <br></br>
 
       {/* Main Content */}
-      <div className="px-40 pb-10 max-w-7xl mx-auto relative z-10 shadow-none">
-        <br></br>
-        {/* Two Panels - Always Visible */}
+      <div className="px-40 pb-10 pt-6 max-w-7xl mx-auto relative z-10">
         <div className="max-w-6xl mx-auto mb-12">
           <VoiceInterviewer
             candidateName="Guest User"
@@ -76,7 +36,6 @@ export default function InterviewPage() {
             autoStart={isInterviewStarted}
           />
         </div>
-
       </div>
     </div>
   );

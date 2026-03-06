@@ -8,6 +8,36 @@ interface InterviewSession {
   userId: string;
   interviewType: string;
   isCompleted: boolean;
+  transcript?: { role: string; content: string }[];
+  completedAt?: string;
+  assessment?: {
+    score: number;
+    grade?: string;
+    feedback: string;
+    strengths: string[];
+    areasForImprovement: string[];
+    categoryScores?: {
+      category: string;
+      score: number;
+      level: string;
+    }[];
+    questionBreakdown?: {
+      question: string;
+      score: number;
+      level: string;
+      feedback: string;
+    }[];
+  };
+  // Setup context fields
+  targetRole?: string;
+  companyType?: string;
+  codingRound?: boolean;
+  preferredLanguage?: string;
+  difficulty?: string;
+  detectedSkills?: string[];
+  keyTechnologies?: string[];
+  profileLinks?: { platform: string; label: string; url: string }[];
+  resumeText?: string;
 }
 
 interface VoiceAgentProps {
@@ -16,6 +46,18 @@ interface VoiceAgentProps {
   sessionId?: string;
   mode: "generate" | "interview";
   queryList?: string[];
+  // Setup context for AI prompt
+  setupContext?: {
+    targetRole?: string;
+    companyType?: string;
+    interviewType?: string;
+    codingRound?: boolean;
+    difficulty?: string;
+    detectedSkills?: string[];
+    keyTechnologies?: string[];
+    experienceLevel?: string;
+    resumeText?: string;
+  };
 }
 
 interface RouteParams {

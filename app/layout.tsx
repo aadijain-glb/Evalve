@@ -12,7 +12,7 @@ const monaSans = Mona_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "IRIS - Your AI Interview Copilot",
+  title: "Evalvue - Your AI Interview Copilot",
   description: "Intelligent Review and Interview System - Practice mock interviews with AI-powered voice interviewer",
 };
 
@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body className={`${monaSans.className} antialiased`}>
         <main>
           {children}

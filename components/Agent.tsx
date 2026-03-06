@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { vapi } from "@/lib/vapi.sdk";
 import { aiInterviewerConfig } from "@/constants";
+import { saveTranscription } from "@/lib/actions/general.action";
 
 enum ConnectionState {
   IDLE = "IDLE",
@@ -26,6 +27,7 @@ const VoiceInterviewer = ({
   sessionId,
   mode,
   queryList,
+  setupContext,
   autoStart = false,
 }: VoiceAgentProps & { autoStart?: boolean }) => {
   const navigation = useRouter();
@@ -39,20 +41,22 @@ const VoiceInterviewer = ({
 
   useEffect(() => {
     const handleConnectionEstablished = () => {
+      console.log("VAPI: Call started successfully!");
       setConnectionState(ConnectionState.CONNECTED);
       setStartTime(Date.now());
     };
 
     const handleConnectionClosed = () => {
+      console.log("VAPI: Call ended");
       setConnectionState(ConnectionState.TERMINATED);
       setStartTime(null);
       setElapsedTime(0);
     };
 
     const handleIncomingMessage = (msg: Message) => {
+      console.log("VAPI Message received:", msg.type, msg);
       if (msg.type === "transcript") {
         if (msg.role === "user") {
-          // Show interim transcripts for user in real-time
           if (msg.transcriptType === "partial") {
             setUserTranscript(msg.transcript);
           } else if (msg.transcriptType === "final") {
@@ -61,7 +65,6 @@ const VoiceInterviewer = ({
             setDialogHistory((previous) => [...previous, dialogEntry]);
           }
         } else {
-          // Only add final transcripts for assistant
           if (msg.transcriptType === "final") {
             const dialogEntry = { role: msg.role, content: msg.transcript };
             setDialogHistory((previous) => [...previous, dialogEntry]);
@@ -71,17 +74,22 @@ const VoiceInterviewer = ({
     };
 
     const handleAgentSpeechStart = () => {
-      console.log("Agent started speaking");
       setAgentSpeaking(true);
     };
 
     const handleAgentSpeechEnd = () => {
-      console.log("Agent stopped speaking");
       setAgentSpeaking(false);
     };
 
-    const handleConnectionError = (err: Error) => {
-      console.log("Connection error:", err);
+    const handleConnectionError = (err: any) => {
+      console.error("VAPI Connection error:", err);
+      console.error("=== VAPI ERROR DETAILS ===");
+      console.error("Full error JSON:", JSON.stringify(err, null, 2));
+      console.error("Action:", err?.action);
+      console.error("Error Message:", err?.errorMsg);
+      console.error("Error:", err?.error);
+      console.error("Call Client ID:", err?.callClientId);
+      alert(`VAPI Error: ${err?.errorMsg || err?.error || err?.message || JSON.stringify(err)}`);
     };
 
     vapi.on("call-start", handleConnectionEstablished);
@@ -106,16 +114,14 @@ const VoiceInterviewer = ({
       setCurrentMessage(dialogHistory[dialogHistory.length - 1].content);
     }
 
-    // When call ends, redirect to personal page
-    if (connectionState === ConnectionState.TERMINATED) {
-      console.log("✅ Interview completed! Redirecting to personal page...");
+    // Only auto-navigate for non-interview modes (generate)
+    if (connectionState === ConnectionState.TERMINATED && mode !== "interview") {
       setTimeout(() => {
         navigation.push("/interview");
-      }, 1000); // Small delay to show the ended state
+      }, 1000);
     }
   }, [dialogHistory, connectionState, navigation]);
 
-  // Auto-start interview when autoStart prop is true
   useEffect(() => {
     if (autoStart && connectionState === ConnectionState.IDLE) {
       const startInterview = async () => {
@@ -137,15 +143,25 @@ const VoiceInterviewer = ({
           await vapi.start(aiInterviewerConfig, {
             variableValues: {
               questions: structuredQueries,
+              target_role: setupContext?.targetRole || "",
+              company_type: setupContext?.companyType || "",
+              interview_type: setupContext?.interviewType || "",
+              coding_round: setupContext?.codingRound ? "Yes" : "No",
+              difficulty: setupContext?.difficulty || "Adaptive",
+              resume: [
+                setupContext?.resumeText ? `Resume Content: ${setupContext.resumeText}` : "",
+                setupContext?.detectedSkills?.length ? `Skills: ${setupContext.detectedSkills.join(", ")}` : "",
+                setupContext?.keyTechnologies?.length ? `Key Technologies: ${setupContext.keyTechnologies.join(", ")}` : "",
+                setupContext?.experienceLevel ? `Experience Level: ${setupContext.experienceLevel}` : "",
+              ].filter(Boolean).join("\n"),
             },
           });
         }
       };
       startInterview();
     }
-  }, [autoStart, connectionState, mode, candidateName, userId, queryList]);
+  }, [autoStart, connectionState, mode, candidateName, userId, queryList, setupContext]);
 
-  // Real-time timer
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
     if (startTime && connectionState === ConnectionState.CONNECTED) {
@@ -158,7 +174,6 @@ const VoiceInterviewer = ({
     };
   }, [startTime, connectionState]);
 
-  // Format time as MM:SS
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -168,35 +183,68 @@ const VoiceInterviewer = ({
   const initiateConnection = async () => {
     setConnectionState(ConnectionState.ESTABLISHING);
 
-    if (mode === "generate") {
-      await vapi.start(process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID!, {
-        variableValues: {
-          username: candidateName,
-          userid: userId,
-        },
-      });
-    } else {
-      let structuredQueries = "";
-      if (queryList) {
-        structuredQueries = queryList
-          .map((query) => `- ${query}`)
-          .join("\n");
-      }
+    try {
+      if (mode === "generate") {
+        console.log("Starting with workflow ID:", process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID);
+        await vapi.start(process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID!, {
+          variableValues: {
+            username: candidateName,
+            userid: userId,
+          },
+        });
+      } else {
+        let structuredQueries = "";
+        if (queryList) {
+          structuredQueries = queryList
+            .map((query) => `- ${query}`)
+            .join("\n");
+        }
 
-      await vapi.start(aiInterviewerConfig, {
-        variableValues: {
-          questions: structuredQueries,
-        },
-      });
+        console.log("Starting with aiInterviewerConfig");
+        console.log("Mode:", mode);
+        console.log("Questions:", structuredQueries);
+        console.log("Setup Context:", setupContext);
+
+        await vapi.start(aiInterviewerConfig, {
+          variableValues: {
+            questions: structuredQueries,
+            target_role: setupContext?.targetRole || "",
+            company_type: setupContext?.companyType || "",
+            interview_type: setupContext?.interviewType || "",
+            coding_round: setupContext?.codingRound ? "Yes" : "No",
+            difficulty: setupContext?.difficulty || "Adaptive",
+            resume: [
+              setupContext?.resumeText ? `Resume Content: ${setupContext.resumeText}` : "",
+              setupContext?.detectedSkills?.length ? `Skills: ${setupContext.detectedSkills.join(", ")}` : "",
+              setupContext?.keyTechnologies?.length ? `Key Technologies: ${setupContext.keyTechnologies.join(", ")}` : "",
+              setupContext?.experienceLevel ? `Experience Level: ${setupContext.experienceLevel}` : "",
+            ].filter(Boolean).join("\n"),
+          },
+        });
+      }
+      console.log("vapi.start completed");
+    } catch (error) {
+      console.error("VAPI START ERROR:", error);
+      setConnectionState(ConnectionState.IDLE);
     }
   };
 
-  const terminateConnection = () => {
+  const terminateConnection = async () => {
     setConnectionState(ConnectionState.TERMINATED);
     vapi.stop();
+
+    // Save transcription to Firestore and THEN navigate to result
+    if (mode === "interview" && sessionId && dialogHistory.length > 0) {
+      try {
+        await saveTranscription(sessionId, dialogHistory, setupContext);
+      } catch (error) {
+        console.error("Failed to save transcription:", error);
+      }
+      // Navigate only after save is complete
+      navigation.push(`/result/${sessionId}`);
+    }
   };
 
-  // Get the latest assistant message for display
   const latestAssistantMessage = dialogHistory
     .filter(entry => entry.role === "assistant")
     .slice(-1)[0]?.content || "";
@@ -208,71 +256,76 @@ const VoiceInterviewer = ({
   return (
     <div className="w-full flex flex-col items-center space-y-8">
       {/* Two Panels Layout */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-6xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl">
         {/* AI Interviewer Panel */}
-        <div className="glassmorphism rounded-2xl p-8 border border-purple-500/30 card-glow-purple flex flex-col min-h-[150px]">
+        <div className="bg-white rounded-xl p-8 border border-[#1a1a1a]/15 flex flex-col min-h-[150px] card-lift">
           <div className="flex items-center gap-3 mb-6">
             <div className="relative">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
-                <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
-                  <circle cx="9" cy="10" r="1.5"/>
-                  <circle cx="15" cy="10" r="1.5"/>
-                  <path d="M12 14c-1.5 0-3 .5-3 1.5v1h6v-1c0-1-.5-1.5-3-1.5z"/>
+              <div className="w-12 h-12 bg-[#16a34a]/10 border border-[#16a34a]/20 rounded-lg flex items-center justify-center">
+                <svg className="w-6 h-6 text-[#16a34a]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z" />
+                  <circle cx="9" cy="10" r="1.5" />
+                  <circle cx="15" cy="10" r="1.5" />
                 </svg>
               </div>
               {agentSpeaking && (
-                <span className="absolute inset-0 w-12 h-12 rounded-xl border-2 border-purple-400 animate-ping" />
+                <span className="absolute inset-0 w-12 h-12 rounded-lg border-2 border-[#16a34a] animate-ping" />
               )}
             </div>
-            <h3 className="text-2xl font-semibold text-white">AI Interviewer</h3>
+            <div>
+              <h3 className="text-lg font-bold text-[#1a1a1a]">AI Interviewer</h3>
+              <p className="text-xs font-mono-accent text-[#6b6b6b]">Evalvue Agent</p>
+            </div>
           </div>
-          
+
           <div className="flex-1 flex flex-col justify-center">
             {connectionState === "CONNECTED" ? (
               <div className="space-y-4">
-                <p className="text-gray-400 text-lg mb-4">
-                  {agentSpeaking ? "Speaking..." : "Listening..."}
+                <p className="text-[#6b6b6b] text-sm font-mono-accent">
+                  {agentSpeaking ? "● Speaking..." : "○ Listening..."}
                 </p>
                 {latestAssistantMessage && (
-                  <div className="bg-white/5 rounded-lg p-4 border border-purple-500/20">
-                    <p className="text-white text-lg leading-relaxed">{latestAssistantMessage}</p>
-                    <div className="text-right mt-2 text-xs text-gray-400">{formatTime(elapsedTime)}</div>
+                  <div className="bg-[#f5f0e8] rounded-lg p-4 border border-[#1a1a1a]/10">
+                    <p className="text-[#1a1a1a] text-sm leading-relaxed">{latestAssistantMessage}</p>
+                    <div className="text-right mt-2 text-xs text-[#999] font-mono-accent">{formatTime(elapsedTime)}</div>
                   </div>
                 )}
               </div>
             ) : (
-              <p className="text-gray-400 text-lg">Waiting to start...</p>
+              <p className="text-[#999] text-sm font-mono-accent">Waiting to start...</p>
             )}
           </div>
         </div>
 
         {/* User Panel */}
-        <div className="glassmorphism rounded-2xl p-8 border border-blue-500/30 card-glow-blue flex flex-col min-h-[300px]">
+        <div className="bg-white rounded-xl p-8 border border-[#1a1a1a]/15 flex flex-col min-h-[300px] card-lift">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-500 rounded-full flex items-center justify-center">
+            <div className="w-12 h-12 bg-[#1a1a1a] rounded-lg flex items-center justify-center">
               <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
               </svg>
             </div>
-            <h3 className="text-2xl font-semibold text-white">You</h3>
+            <div>
+              <h3 className="text-lg font-bold text-[#1a1a1a]">You</h3>
+              <p className="text-xs font-mono-accent text-[#6b6b6b]">Candidate</p>
+            </div>
           </div>
-          
+
           <div className="flex-1 flex flex-col justify-center">
             {connectionState === "CONNECTED" ? (
               <div className="space-y-4">
-                <p className="text-gray-400 text-lg mb-4">
-                  {userTranscript ? "Speaking..." : "Start voice response..."}
+                <p className="text-[#6b6b6b] text-sm font-mono-accent">
+                  {userTranscript ? "● Speaking..." : "○ Start voice response..."}
                 </p>
                 {(userTranscript || latestUserMessage) && (
-                  <div className="bg-white/5 rounded-lg p-4 border border-blue-500/20">
-                    <p className="text-white text-lg leading-relaxed">{userTranscript || latestUserMessage}</p>
-                    <div className="text-right mt-2 text-xs text-gray-400">{formatTime(elapsedTime)}</div>
+                  <div className="bg-[#f5f0e8] rounded-lg p-4 border border-[#1a1a1a]/10">
+                    <p className="text-[#1a1a1a] text-sm leading-relaxed">{userTranscript || latestUserMessage}</p>
+                    <div className="text-right mt-2 text-xs text-[#999] font-mono-accent">{formatTime(elapsedTime)}</div>
                   </div>
                 )}
               </div>
             ) : (
-              <p className="text-gray-400 text-lg">Ready to respond...</p>
+              <p className="text-[#999] text-sm font-mono-accent">Ready to respond...</p>
             )}
           </div>
         </div>
@@ -281,8 +334,8 @@ const VoiceInterviewer = ({
       {/* Call to Action */}
       <div className="flex flex-col items-center space-y-6">
         {connectionState !== "CONNECTED" ? (
-          <button 
-            className="group relative px-12 py-4 bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white text-lg font-semibold rounded-full shadow-lg shadow-blue-500/50 transition-all transform hover:scale-105 flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+          <button
+            className="group relative px-10 py-4 bg-[#16a34a] hover:bg-[#15803d] text-white text-base font-bold rounded-md transition-all transform hover:scale-[1.02] flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={() => initiateConnection()}
             disabled={connectionState === "ESTABLISHING"}
           >
@@ -302,15 +355,15 @@ const VoiceInterviewer = ({
                 "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex gap-1",
                 connectionState !== "ESTABLISHING" && "hidden"
               )}>
-                <span className="w-2 h-2 bg-white rounded-full animate-bounce" style={{animationDelay: '0ms'}}></span>
-                <span className="w-2 h-2 bg-white rounded-full animate-bounce" style={{animationDelay: '150ms'}}></span>
-                <span className="w-2 h-2 bg-white rounded-full animate-bounce" style={{animationDelay: '300ms'}}></span>
+                <span className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                <span className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                <span className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
               </div>
             )}
           </button>
         ) : (
-          <button 
-            className="px-12 py-4 bg-red-600 hover:bg-red-700 text-white text-lg font-semibold rounded-full shadow-lg shadow-red-600/50 transition-all transform hover:scale-105"
+          <button
+            className="px-10 py-4 bg-[#dc2626] hover:bg-[#b91c1c] text-white text-base font-bold rounded-md transition-all transform hover:scale-[1.02]"
             onClick={() => terminateConnection()}
           >
             End Interview

@@ -6,7 +6,7 @@
   <p>AI-Powered Voice Interview Platform</p>
 </div>
 
-IRIS.ai is a modern web application that leverages cutting-edge AI technology to provide realistic job interview practice sessions. Built with Next.js and powered by Vapi's voice AI agents with GPT-4o, it offers an immersive interview experience with real-time conversational intelligence.
+Evalve is a modern web application that leverages cutting-edge AI technology to provide realistic job interview practice sessions. Built with Next.js and powered by Vapi's voice AI agents with GPT-4o, it offers an immersive interview experience with real-time conversational intelligence.
 
 ### ✨ Key Features
 

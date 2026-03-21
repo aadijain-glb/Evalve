@@ -33,6 +33,8 @@ interface InterviewSession {
   companyType?: string;
   codingRound?: boolean;
   preferredLanguage?: string;
+  recordInterview?: boolean;
+  recordingUrl?: string;
   difficulty?: string;
   detectedSkills?: string[];
   keyTechnologies?: string[];
@@ -53,6 +55,7 @@ interface VoiceAgentProps {
     interviewType?: string;
     codingRound?: boolean;
     preferredLanguage?: string;
+    recordInterview?: boolean;
     difficulty?: string;
     detectedSkills?: string[];
     keyTechnologies?: string[];

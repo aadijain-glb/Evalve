@@ -31,6 +31,7 @@ const SessionDetails = async ({ params }: RouteParams) => {
               interviewType: sessionData.interviewType,
               codingRound: sessionData.codingRound,
               preferredLanguage: sessionData.preferredLanguage,
+              recordInterview: sessionData.recordInterview,
               difficulty: sessionData.difficulty,
               detectedSkills: sessionData.detectedSkills,
               keyTechnologies: sessionData.keyTechnologies,

@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { vapi } from "@/lib/vapi.sdk";
 import { aiInterviewerConfig } from "@/constants";
-import { saveTranscription } from "@/lib/actions/general.action";
+import { saveTranscription, saveRecordingUrl } from "@/lib/actions/general.action";
 import CodeEditor from "@/components/CodeEditor";
 
 enum ConnectionState {
@@ -41,12 +41,26 @@ const VoiceInterviewer = ({
   const [startTime, setStartTime] = useState<number | null>(null);
 
   const isCodingRound = setupContext?.codingRound === true;
+  const isRecordingEnabled = setupContext?.recordInterview === true;
+
+  // Recording refs and state
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const videoPreviewRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
     const handleConnectionEstablished = () => {
       console.log("VAPI: Call started successfully!");
       setConnectionState(ConnectionState.CONNECTED);
       setStartTime(Date.now());
+
+      // Start recording if enabled
+      if (isRecordingEnabled) {
+        startRecording();
+      }
     };
 
     const handleConnectionClosed = () => {
@@ -236,6 +250,18 @@ const VoiceInterviewer = ({
     setConnectionState(ConnectionState.TERMINATED);
     vapi.stop();
 
+    // Stop recording if active
+    let recordingUrl = "";
+    if (isRecordingEnabled && mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      recordingUrl = await stopAndUploadRecording();
+    }
+
+    // Clean up camera stream
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+
     // Save transcription to Firestore and THEN navigate to result
     if (mode === "interview" && sessionId && dialogHistory.length > 0) {
       try {
@@ -246,6 +272,84 @@ const VoiceInterviewer = ({
       // Navigate only after save is complete
       navigation.push(`/result/${sessionId}`);
     }
+  };
+
+  // --- Recording functions ---
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      streamRef.current = stream;
+
+      // Show camera preview
+      if (videoPreviewRef.current) {
+        videoPreviewRef.current.srcObject = stream;
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, {
+        mimeType: "video/webm;codecs=vp9,opus",
+      });
+      mediaRecorderRef.current = mediaRecorder;
+      recordedChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.start(1000); // Capture in 1-second chunks
+      setIsRecording(true);
+      console.log("Recording started");
+    } catch (error) {
+      console.error("Failed to start recording:", error);
+      alert("Camera/microphone access denied. Recording will not be available.");
+    }
+  };
+
+  const stopAndUploadRecording = (): Promise<string> => {
+    return new Promise((resolve) => {
+      const recorder = mediaRecorderRef.current;
+      if (!recorder || recorder.state === "inactive") {
+        resolve("");
+        return;
+      }
+
+      recorder.onstop = async () => {
+        setIsRecording(false);
+        setIsUploading(true);
+
+        const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+        console.log("Recording blob size:", blob.size);
+
+        try {
+          const formData = new FormData();
+          formData.append("recording", blob, `${sessionId}.webm`);
+          formData.append("sessionId", sessionId || "unknown");
+
+          const response = await fetch("/api/upload-recording", {
+            method: "POST",
+            body: formData,
+          });
+
+          const result = await response.json();
+          if (result.success && sessionId) {
+            await saveRecordingUrl(sessionId, result.recordingUrl);
+            console.log("Recording saved:", result.recordingUrl);
+            resolve(result.recordingUrl);
+          } else {
+            console.error("Upload failed:", result.error);
+            resolve("");
+          }
+        } catch (error) {
+          console.error("Failed to upload recording:", error);
+          resolve("");
+        } finally {
+          setIsUploading(false);
+        }
+      };
+
+      recorder.stop();
+    });
   };
 
   const latestAssistantMessage = dialogHistory
@@ -429,6 +533,36 @@ const VoiceInterviewer = ({
 
       {/* Call to Action */}
       {actionButtons}
+
+      {/* Camera Preview (recording mode) */}
+      {isRecordingEnabled && connectionState === "CONNECTED" && (
+        <div className="fixed bottom-6 right-6 z-50">
+          <div className="relative rounded-xl overflow-hidden border-2 border-[#1a1a1a]/20 shadow-2xl bg-black" style={{ width: 200, height: 150 }}>
+            <video
+              ref={videoPreviewRef}
+              autoPlay
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{ transform: "scaleX(-1)" }}
+            />
+            {isRecording && (
+              <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 bg-[#dc2626] rounded-md">
+                <span className="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+                <span className="text-[10px] font-bold text-white font-mono">REC</span>
+              </div>
+            )}
+            {isUploading && (
+              <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span className="text-xs text-white font-bold">Uploading...</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

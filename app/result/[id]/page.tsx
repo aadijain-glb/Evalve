@@ -395,6 +395,30 @@ const ResultPage = async ({ params }: RouteParams) => {
                             </div>
                         </div>
 
+                        {/* ━━━ INTERVIEW RECORDING ━━━ */}
+                        {data.recordingUrl && (
+                            <details className="bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm group mb-5 overflow-hidden" open>
+                                <summary className="px-6 py-4 cursor-pointer flex items-center justify-between hover:bg-[#fafaf8] transition-colors">
+                                    <span className="flex items-center gap-3">
+                                        <svg className="w-4 h-4 text-[#dc2626]" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" fill="white" /></svg>
+                                        <span className="text-sm font-bold text-[#1a1a1a]">Your Interview Recording</span>
+                                        <span className="text-[10px] font-mono-accent text-[#999]">VIDEO + AUDIO</span>
+                                    </span>
+                                    <svg className="w-4 h-4 text-[#6b6b6b] transform group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                                </summary>
+                                <div className="px-6 py-5 border-t border-[#1a1a1a]/8">
+                                    <video
+                                        controls
+                                        className="w-full rounded-xl border border-[#1a1a1a]/10"
+                                        style={{ maxHeight: "500px", backgroundColor: "#000" }}
+                                    >
+                                        <source src={data.recordingUrl} type="video/webm" />
+                                        Your browser does not support the video tag.
+                                    </video>
+                                </div>
+                            </details>
+                        )}
+
                         {/* ━━━ TRANSCRIPT — collapsible bottom bar ━━━ */}
                         <details className="bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm group mb-5 overflow-hidden">
                             <summary className="px-6 py-4 cursor-pointer flex items-center justify-between hover:bg-[#fafaf8] transition-colors">

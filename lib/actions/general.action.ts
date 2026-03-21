@@ -10,6 +10,7 @@ export async function createSession(data: {
   interviewType: string;
   codingRound: boolean;
   preferredLanguage: string;
+  recordInterview: boolean;
   difficulty: string;
   detectedSkills: string[];
   keyTechnologies: string[];
@@ -31,6 +32,7 @@ export async function createSession(data: {
     companyType: data.companyType,
     codingRound: data.codingRound,
     preferredLanguage: data.preferredLanguage,
+    recordInterview: data.recordInterview,
     difficulty: data.difficulty,
     detectedSkills: data.detectedSkills,
     keyTechnologies: data.keyTechnologies,
@@ -170,5 +172,12 @@ export async function getTranscription(sessionId: string) {
     completedAt: (data?.completedAt || "") as string,
     technicalStack: (data?.technicalStack || []) as string[],
     assessment: data?.assessment || null,
+    recordingUrl: (data?.recordingUrl || "") as string,
   };
+}
+
+export async function saveRecordingUrl(sessionId: string, recordingUrl: string) {
+  await db.collection("sessions").doc(sessionId).update({
+    recordingUrl,
+  });
 }

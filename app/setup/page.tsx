@@ -20,6 +20,7 @@ import {
     Trash2,
     MessageSquareText,
     BarChart3,
+    Video,
 } from "lucide-react";
 
 const profilePlatforms = [
@@ -106,6 +107,7 @@ export default function SetupPage() {
     const [codingRound, setCodingRound] = useState(false);
     const [preferredLanguage, setPreferredLanguage] = useState("");
     const [difficulty, setDifficulty] = useState("Adaptive");
+    const [recordInterview, setRecordInterview] = useState(false);
 
     // Profile links state
     const [profileLinks, setProfileLinks] = useState<ProfileLink[]>([]);
@@ -665,6 +667,36 @@ export default function SetupPage() {
                                         ))}
                                     </div>
                                 </div>
+
+                                {/* Record Interview Toggle */}
+                                <div>
+                                    <label className="block text-sm font-bold text-[#1a1a1a] mb-3">
+                                        <Video className="w-4 h-4 inline mr-2 text-[#16a34a]" />
+                                        Record Your Interview?
+                                    </label>
+                                    <div className="flex items-center gap-4">
+                                        <button
+                                            className={`relative w-14 h-7 rounded-full transition-colors ${recordInterview ? "bg-[#16a34a]" : "bg-[#1a1a1a]/20"
+                                                }`}
+                                            onClick={() => setRecordInterview(!recordInterview)}
+                                        >
+                                            <div
+                                                className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow-md transition-transform ${recordInterview
+                                                    ? "translate-x-7"
+                                                    : "translate-x-0.5"
+                                                    }`}
+                                            ></div>
+                                        </button>
+                                        <span className="text-sm text-[#6b6b6b] font-mono-accent">
+                                            {recordInterview ? "YES" : "NO"}
+                                        </span>
+                                    </div>
+                                    {recordInterview && (
+                                        <p className="mt-2 text-xs text-[#6b6b6b]">
+                                            Your camera and microphone will be used to record the interview. The recording will be available on your result page.
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -827,6 +859,7 @@ export default function SetupPage() {
                                         interviewType,
                                         codingRound,
                                         preferredLanguage,
+                                        recordInterview,
                                         difficulty,
                                         detectedSkills,
                                         keyTechnologies,

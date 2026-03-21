@@ -17,7 +17,7 @@ const SessionDetails = async ({ params }: RouteParams) => {
       <Navbar />
 
       {/* Main Content — fills all remaining space */}
-      <div className={`flex-1 flex items-center justify-center relative z-10 py-6 ${hasCoding ? 'px-8' : 'px-16'}`}>
+      <div className={`flex-1 flex items-start justify-center relative z-10 pt-20 pb-4 ${hasCoding ? 'px-8' : 'px-16'}`}>
         <div className={`w-full ${hasCoding ? 'max-w-[1400px]' : 'max-w-6xl'}`}>
           <VoiceInterviewer
             candidateName="Guest User"

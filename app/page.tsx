@@ -182,110 +182,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Divider */}
-      <div className="border-t border-[#1a1a1a]/10 mx-16"></div>
-
-      {/* IDE Section */}
-      <section id="ide" className="px-16 py-24 max-w-7xl mx-auto relative z-10">
-        <ScrollReveal>
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#16a34a]/10 border border-[#16a34a]/30 rounded-md mb-6 animate-float">
-              <Brain className="w-4 h-4 text-[#16a34a]" />
-              <span className="font-mono-accent text-[#16a34a] text-xs">Coming Soon</span>
-            </div>
-            <h2 className="text-5xl font-bold text-[#1a1a1a] mb-4">
-              Integrated AI-Powered IDE
-            </h2>
-            <p className="text-[#6b6b6b] max-w-2xl mx-auto">
-              AI coding rounds with live execution and real-time code analysis
-            </p>
-          </div>
-        </ScrollReveal>
-
-        <ScrollReveal delay={150}>
-          <div className="retro-terminal mt-12">
-            <div className="terminal-header">
-              <div className="terminal-dot bg-[#ff5f57]"></div>
-              <div className="terminal-dot bg-[#febc2e]"></div>
-              <div className="terminal-dot bg-[#28c840]"></div>
-              <span className="ml-4 text-gray-500 text-xs font-mono">solution.py</span>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3">
-              {/* Code Editor */}
-              <div className="lg:col-span-2 p-5 font-mono text-sm overflow-x-auto">
-                <div className="flex">
-                  <div className="text-gray-600 pr-4 text-right select-none">
-                    {Array.from({ length: 13 }, (_, i) => (
-                      <div key={i} className="leading-6">{i + 1}</div>
-                    ))}
-                  </div>
-                  <div className="flex-1 text-gray-300">
-                    <div className="leading-6"><span className="text-purple-400">def</span> <span className="text-[#22c55e]">find_max_path_sum</span><span className="text-white">(</span><span className="text-yellow-400">root</span><span className="text-white">):</span></div>
-                    <div className="leading-6 pl-4"><span className="text-gray-500"># Hard: Binary Tree Maximum Path Sum</span></div>
-                    <div className="leading-6 pl-4"><span className="text-purple-400">if</span> <span className="text-yellow-400">root</span> <span className="text-white">is</span> <span className="text-purple-400">None</span><span className="text-white">:</span></div>
-                    <div className="leading-6 pl-8"><span className="text-purple-400">return</span> <span className="text-[#22c55e]">0</span></div>
-                    <div className="leading-6"></div>
-                    <div className="leading-6 pl-4"><span className="text-yellow-400">max_sum</span> <span className="text-white">=</span> <span className="text-yellow-400">float</span><span className="text-white">(</span><span className="text-[#22c55e]">&apos;-inf&apos;</span><span className="text-white">)</span></div>
-                    <div className="leading-6"></div>
-                    <div className="leading-6 pl-4"><span className="text-purple-400">def</span> <span className="text-[#22c55e]">dfs</span><span className="text-white">(</span><span className="text-yellow-400">node</span><span className="text-white">):</span></div>
-                    <div className="leading-6 pl-8"><span className="text-purple-400">nonlocal</span> <span className="text-yellow-400">max_sum</span></div>
-                    <div className="leading-6 pl-8"><span className="text-yellow-400">left</span> <span className="text-white">=</span> <span className="text-[#22c55e]">max</span><span className="text-white">(</span><span className="text-[#22c55e]">0</span><span className="text-white">,</span> <span className="text-[#22c55e]">dfs</span><span className="text-white">(</span><span className="text-yellow-400">node</span><span className="text-white">.</span><span className="text-yellow-400">left</span><span className="text-white">))</span></div>
-                    <div className="leading-6 pl-8"><span className="text-yellow-400">right</span> <span className="text-white">=</span> <span className="text-[#22c55e]">max</span><span className="text-white">(</span><span className="text-[#22c55e]">0</span><span className="text-white">,</span> <span className="text-[#22c55e]">dfs</span><span className="text-white">(</span><span className="text-yellow-400">node</span><span className="text-white">.</span><span className="text-yellow-400">right</span><span className="text-white">))</span></div>
-                    <div className="leading-6 pl-8"><span className="text-purple-400">return</span> <span className="text-yellow-400">node</span><span className="text-white">.</span><span className="text-yellow-400">val</span> <span className="text-white">+</span> <span className="text-[#22c55e]">max</span><span className="text-white">(</span><span className="text-yellow-400">left</span><span className="text-white">,</span> <span className="text-yellow-400">right</span><span className="text-white">)</span><span className="cursor-blink"></span></div>
-                    <div className="leading-6"></div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Test Cases Panel */}
-              <div className="border-l border-gray-700 p-5">
-                <h3 className="text-white font-semibold mb-3 text-sm">Test Cases</h3>
-                <div className="space-y-2 text-xs">
-                  {[1, 2, 3, 4].map((n) => (
-                    <div key={n} className="flex items-center gap-2 text-gray-300">
-                      <div className="w-2 h-2 rounded-full bg-[#28c840]"></div>
-                      <span>Test Case {n}: Passed</span>
-                    </div>
-                  ))}
-                  <div className="flex items-center gap-2 text-gray-300">
-                    <div className="w-2 h-2 rounded-full bg-[#febc2e]"></div>
-                    <span>Test Case 5: Running...</span>
-                  </div>
-                  {[6, 7].map((n) => (
-                    <div key={n} className="flex items-center gap-2 text-gray-300">
-                      <div className="w-2 h-2 rounded-full bg-gray-600"></div>
-                      <span>Test Case {n}: Pending</span>
-                    </div>
-                  ))}
-                  <div className="flex items-center gap-2 text-gray-500 mt-3 pt-2 border-t border-gray-700">
-                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
-                    <span>Hidden Tests: 3</span>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2 mt-5">
-                  <button className="px-4 py-2 bg-[#16a34a] text-white text-xs font-bold rounded flex items-center justify-center gap-2">
-                    ▶ Run
-                  </button>
-                  <button className="px-4 py-2 bg-[#1a1a1a] border border-gray-600 text-white text-xs font-bold rounded flex items-center justify-center gap-2">
-                    ✓ Submit
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ScrollReveal>
-
-        <ScrollReveal delay={300}>
-          <div className="text-center mt-10">
-            <button className="px-8 py-4 bg-[#16a34a] text-white font-bold rounded-md hover:bg-[#15803d] transition-all transform hover:scale-[1.02]">
-              Join Beta Waitlist
-            </button>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* Divider */}
-      <div className="border-t border-[#1a1a1a]/10 mx-16"></div>
 
       {/* Footer */}
       <footer className="px-16 pt-16 pb-8 border-t border-[#1a1a1a]/10 relative z-10">
@@ -307,7 +203,6 @@ export default function Home() {
               <ul className="space-y-2.5 list-none">
                 <li><Link href="/interview" className="text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors text-sm">Mock Interview</Link></li>
                 <li><Link href="/#features" className="text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors text-sm">Features</Link></li>
-                <li><Link href="/#ide" className="text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors text-sm">IDE Beta</Link></li>
                 <li><Link href="/enterprise" className="text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors text-sm">Enterprise</Link></li>
               </ul>
             </div>

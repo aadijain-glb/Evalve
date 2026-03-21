@@ -103,8 +103,8 @@ const ResultPage = async ({ params }: RouteParams) => {
             <div className="max-w-[1200px] mx-auto px-6 pt-28 pb-12 relative z-10 max-sm:px-4 max-sm:pt-24">
                 {/* ━━━ Page Header ━━━ */}
                 <div className="text-center mb-8">
-                    <h1 className="text-4xl font-bold text-[#1a1a1a] tracking-tight">
-                        YOUR INTERVIEW <span className="text-[#16a34a]">REPORT</span>
+                    <h1 className="text-5xl font-bold text-[#1a1a1a] tracking-tight leading-tight max-sm:text-4xl">
+                        INTERVIEW <span className="text-[#16a34a]">REPORT</span>
                     </h1>
                 </div>
 
@@ -122,8 +122,8 @@ const ResultPage = async ({ params }: RouteParams) => {
                                 </div>
                             </div>
 
-                            {/* Card body — 3 columns */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[#1a1a1a]/8">
+                            {/* Card body — 2 columns */}
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[#1a1a1a]/8">
                                 {/* Col 1: Grade + Feedback */}
                                 <div className="p-6 flex items-start gap-5">
                                     <div className="flex flex-col items-center flex-shrink-0">
@@ -164,100 +164,21 @@ const ResultPage = async ({ params }: RouteParams) => {
                                         {totalFindings > 0 && <span>• {totalFindings} Qs</span>}
                                     </div>
                                 </div>
-
-                                {/* Col 3: Strengths & Weaknesses mini */}
-                                <div className="p-6">
-                                    <h4 className="text-sm font-bold text-[#1a1a1a] mb-4">Strengths vs Weaknesses</h4>
-                                    {/* Strengths */}
-                                    <div className="mb-3">
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#16a34a] bg-[#dcfce7] px-2 py-0.5 rounded mb-2">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                                            Strength
-                                        </span>
-                                        <ul className="mt-2 space-y-1.5" style={{ listStyle: "none" }}>
-                                            {assessment.strengths?.slice(0, 2).map((s: string, i: number) => (
-                                                <li key={i} className="flex items-start gap-2 text-[12px] text-[#4a4a4a] leading-snug">
-                                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-[#16a34a] flex-shrink-0" />
-                                                    {s}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                    {/* Weaknesses */}
-                                    <div>
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#ea580c] bg-[#ffedd5] px-2 py-0.5 rounded mb-2">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                                            Weaknesses
-                                        </span>
-                                        <ul className="mt-2 space-y-1.5" style={{ listStyle: "none" }}>
-                                            {assessment.areasForImprovement?.slice(0, 2).map((a: string, i: number) => (
-                                                <li key={i} className="flex items-start gap-2 text-[12px] text-[#4a4a4a] leading-snug">
-                                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-[#ea580c] flex-shrink-0" />
-                                                    {a}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                </div>
                             </div>
                         </div>
 
-                        {/* ━━━ ROW 2 — Section Breakdown + Strengths/Weaknesses ━━━ */}
-                        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 mb-5">
-                            {/* Section-wise Breakdown (3 cols) */}
-                            <div className="lg:col-span-3 bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm p-6">
-                                <h3 className="text-base font-bold text-[#1a1a1a] mb-5">Section-wise Breakdown</h3>
-                                {assessment.categoryScores && assessment.categoryScores.length > 0 ? (
-                                    <div className="space-y-4">
-                                        {assessment.categoryScores.map((cat: { category: string; score: number; level: string }, i: number) => {
-                                            const c = getLevelColor(cat.level);
-                                            const barWidth = Math.min(cat.score * 10, 100); // scores are 0-10
-                                            return (
-                                                <div key={i} className="flex items-center gap-4">
-                                                    <span className="text-xs text-[#4a4a4a] w-[130px] truncate font-medium">{cat.category}</span>
-                                                    <div className="flex-1 h-[10px] bg-[#f3f4f6] rounded-full overflow-hidden">
-                                                        <div
-                                                            className="h-full rounded-full transition-all duration-700"
-                                                            style={{ width: `${barWidth}%`, backgroundColor: c.border }}
-                                                        />
-                                                    </div>
-                                                    <span className="text-xs font-bold text-[#1a1a1a] w-[42px] text-right">{cat.score} / 10</span>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                ) : (
-                                    <div className="text-center py-8">
-                                        <div className="text-5xl font-black text-[#1a1a1a]">{score}</div>
-                                        <div className="text-xs text-[#999] mt-1">/ 100 Overall</div>
-                                    </div>
-                                )}
 
-                                {/* Category detail chips */}
-                                {assessment.categoryScores && assessment.categoryScores.length > 0 && (
-                                    <div className="mt-5 pt-4 border-t border-[#1a1a1a]/8 space-y-2">
-                                        {assessment.categoryScores.map((cat: { category: string; score: number; level: string }, i: number) => {
-                                            const c = getLevelColor(cat.level);
-                                            return (
-                                                <div key={i} className="flex items-center gap-2">
-                                                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.border }} />
-                                                    <span className="text-xs font-bold" style={{ color: c.text }}>{cat.category}</span>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Strengths vs Weaknesses (2 cols) */}
-                            <div className="lg:col-span-2 bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm p-6">
+                        {/* ━━━ ROW 2 — Strengths/Weaknesses + Final Verdict ━━━ */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+                            {/* Strengths vs Weaknesses */}
+                            <div className="bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm p-6">
                                 <h3 className="text-base font-bold text-[#1a1a1a] mb-5">Strengths vs Weaknesses</h3>
 
                                 {/* Strengths */}
                                 <div className="mb-5">
                                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-[#16a34a] px-3 py-1 rounded-md mb-3">
                                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                                        Strength
+                                        Strengths
                                     </span>
                                     <ul className="space-y-2 mt-2" style={{ listStyle: "none" }}>
                                         {assessment.strengths?.map((s: string, i: number) => (
@@ -285,69 +206,9 @@ const ResultPage = async ({ params }: RouteParams) => {
                                     </ul>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* ━━━ ROW 3 — Question Analysis + Final Verdict ━━━ */}
-                        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 mb-5">
-                            {/* Question-wise Analysis (3 cols) */}
-                            {assessment.questionBreakdown && assessment.questionBreakdown.length > 0 && (
-                                <div className="lg:col-span-3 bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm overflow-hidden">
-                                    <div className="px-6 py-4 border-b border-[#1a1a1a]/8">
-                                        <h3 className="text-base font-bold text-[#1a1a1a]">Question-wise Analysis</h3>
-                                    </div>
-
-                                    {/* Table header */}
-                                    <div className="grid grid-cols-12 px-6 py-2.5 bg-[#fafaf8] border-b border-[#1a1a1a]/6 text-[10px] font-mono-accent text-[#999] tracking-wider">
-                                        <div className="col-span-5">Question</div>
-                                        <div className="col-span-4">AI Evaluation</div>
-                                        <div className="col-span-3">Score</div>
-                                    </div>
-
-                                    {/* Questions */}
-                                    <div className="divide-y divide-[#1a1a1a]/6">
-                                        {assessment.questionBreakdown.map((q: { question: string; score: number; level: string; feedback: string }, i: number) => {
-                                            const qc = getLevelColor(q.level);
-                                            return (
-                                                <div key={i} className="grid grid-cols-12 px-6 py-4 items-start gap-3 hover:bg-[#fafaf8] transition-colors">
-                                                    {/* Question text */}
-                                                    <div className="col-span-5">
-                                                        <span className="text-[10px] font-mono-accent text-[#bbb] block mb-1">Question {i + 1}</span>
-                                                        <p className="text-[13px] font-semibold text-[#1a1a1a] leading-snug">{q.question}</p>
-                                                    </div>
-                                                    {/* AI Evaluation */}
-                                                    <div className="col-span-4">
-                                                        <div className="flex items-start gap-1.5">
-                                                            <span
-                                                                className="mt-0.5 w-2 h-2 rounded-full flex-shrink-0"
-                                                                style={{ backgroundColor: qc.border }}
-                                                            />
-                                                            <p className="text-[12px] text-[#6b6b6b] leading-snug">{q.feedback}</p>
-                                                        </div>
-                                                    </div>
-                                                    {/* Score */}
-                                                    <div className="col-span-3 flex items-center gap-2">
-                                                        <div
-                                                            className="w-10 h-10 rounded-lg flex flex-col items-center justify-center border-2"
-                                                            style={{ borderColor: qc.border, backgroundColor: qc.bg + "40" }}
-                                                        >
-                                                            <span className="text-sm font-black" style={{ color: qc.text }}>{q.score}</span>
-                                                        </div>
-                                                        <span
-                                                            className="text-[9px] font-mono-accent font-bold px-2 py-0.5 rounded"
-                                                            style={{ backgroundColor: qc.bg, color: qc.text }}
-                                                        >
-                                                            {q.level?.toUpperCase()}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Final Verdict (2 cols) */}
-                            <div className={`${assessment.questionBreakdown && assessment.questionBreakdown.length > 0 ? 'lg:col-span-2' : 'lg:col-span-5'} bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm p-6`}>
+                            {/* Final Verdict */}
+                            <div className="bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm p-6">
                                 <h3 className="text-base font-bold text-[#1a1a1a] mb-5">Final Verdict</h3>
 
                                 {/* Hire recommendation */}
@@ -394,6 +255,62 @@ const ResultPage = async ({ params }: RouteParams) => {
                                 </div>
                             </div>
                         </div>
+
+                        {/* ━━━ ROW 3 — Question-wise Analysis (collapsible) ━━━ */}
+                        {assessment.questionBreakdown && assessment.questionBreakdown.length > 0 && (
+                            <details className="bg-white rounded-2xl border border-[#1a1a1a]/12 shadow-sm group mb-5 overflow-hidden">
+                                <summary className="px-6 py-4 cursor-pointer flex items-center justify-between hover:bg-[#fafaf8] transition-colors">
+                                    <span className="flex items-center gap-3">
+                                        <svg className="w-4 h-4 text-[#2563eb]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                                        <span className="text-sm font-bold text-[#1a1a1a]">Question-wise Analysis</span>
+                                        <span className="text-[10px] font-mono-accent text-[#999]">{assessment.questionBreakdown.length} QUESTIONS</span>
+                                    </span>
+                                    <svg className="w-4 h-4 text-[#6b6b6b] transform group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                                </summary>
+
+                                {/* Table header */}
+                                <div className="grid grid-cols-12 px-6 py-2.5 bg-[#fafaf8] border-y border-[#1a1a1a]/6 text-[10px] font-mono-accent text-[#999] tracking-wider">
+                                    <div className="col-span-5">Question</div>
+                                    <div className="col-span-4">AI Evaluation</div>
+                                    <div className="col-span-3">Score</div>
+                                </div>
+
+                                {/* Questions */}
+                                <div className="divide-y divide-[#1a1a1a]/6">
+                                    {assessment.questionBreakdown.map((q: { question: string; score: number; level: string; feedback: string }, i: number) => {
+                                        const qc = getLevelColor(q.level);
+                                        return (
+                                            <div key={i} className="grid grid-cols-12 px-6 py-4 items-start gap-3 hover:bg-[#fafaf8] transition-colors">
+                                                <div className="col-span-5">
+                                                    <span className="text-[10px] font-mono-accent text-[#bbb] block mb-1">Question {i + 1}</span>
+                                                    <p className="text-[13px] font-semibold text-[#1a1a1a] leading-snug">{q.question}</p>
+                                                </div>
+                                                <div className="col-span-4">
+                                                    <div className="flex items-start gap-1.5">
+                                                        <span className="mt-0.5 w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: qc.border }} />
+                                                        <p className="text-[12px] text-[#6b6b6b] leading-snug">{q.feedback}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="col-span-3 flex items-center gap-2">
+                                                    <div
+                                                        className="w-10 h-10 rounded-lg flex flex-col items-center justify-center border-2"
+                                                        style={{ borderColor: qc.border, backgroundColor: qc.bg + "40" }}
+                                                    >
+                                                        <span className="text-sm font-black" style={{ color: qc.text }}>{q.score}</span>
+                                                    </div>
+                                                    <span
+                                                        className="text-[9px] font-mono-accent font-bold px-2 py-0.5 rounded"
+                                                        style={{ backgroundColor: qc.bg, color: qc.text }}
+                                                    >
+                                                        {q.level?.toUpperCase()}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </details>
+                        )}
 
                         {/* ━━━ INTERVIEW RECORDING ━━━ */}
                         {data.recordingUrl && (

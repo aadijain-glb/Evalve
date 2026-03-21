@@ -52,6 +52,7 @@ interface VoiceAgentProps {
     companyType?: string;
     interviewType?: string;
     codingRound?: boolean;
+    preferredLanguage?: string;
     difficulty?: string;
     detectedSkills?: string[];
     keyTechnologies?: string[];

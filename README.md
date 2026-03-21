@@ -1,6 +1,6 @@
 <div align="center">
   <h1>
-    <bold>IRIS.ai</bold><br>
+    <bold>EVALVE</bold><br>
     <strong>Intelligent Review & Interview System</strong>
   </h1>
   <p>AI-Powered Voice Interview Platform</p>

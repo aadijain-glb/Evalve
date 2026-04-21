@@ -15,6 +15,7 @@
     "@radix-ui/react-slot": "^1.1.2",
     "@vapi-ai/server-sdk": "^0.11.0",
     "@vapi-ai/web": "^2.5.1",
+    "@vercel/blob": "^2.3.3",
     "ai": "^5.0.99",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

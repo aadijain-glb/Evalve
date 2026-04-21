@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { put } from "@vercel/blob";
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,19 +14,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create recordings directory if it doesn't exist
-    const recordingsDir = path.join(process.cwd(), "public", "recordings");
-    await mkdir(recordingsDir, { recursive: true });
-
-    // Save the file
-    const buffer = Buffer.from(await file.arrayBuffer());
+    // Upload to Vercel Blob
     const fileName = `${sessionId}.webm`;
-    const filePath = path.join(recordingsDir, fileName);
-    await writeFile(filePath, buffer);
+    const { url } = await put(fileName, file, {
+      access: "public",
+      addRandomSuffix: true, // Prevents overwriting and cache issues
+    });
 
-    const recordingUrl = `/recordings/${fileName}`;
-
-    return NextResponse.json({ success: true, recordingUrl });
+    return NextResponse.json({ success: true, recordingUrl: url });
   } catch (error) {
     console.error("Error uploading recording:", error);
     return NextResponse.json(
